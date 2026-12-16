@@ -63,14 +63,17 @@ export class CentralEntregas {
     }
 
     public finalizarEntrega(id: number): void {
+        let consta = 0;
         for (let entrega of this._entregas){
             if (this.consultar(id) === entrega){
+                consta = consta + 1;
                 if (entrega.entregue === false){
-                    entrega.finalizar();
-                }  
-            } else {
-                throw new EntregaNaoEncontradaError('ID não consta.')
+                    entrega.finalizar(); 
+                } 
             }
+        }
+        if (consta === 0){
+            throw new EntregaNaoEncontradaError('ID não consta.')
         }
     }
 
