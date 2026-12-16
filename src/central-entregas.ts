@@ -1,42 +1,90 @@
-import {Entrega} from './entrega';
+import { Entrega } from "./entrega";
+import { EntregaMoto } from "./entrega-moto";
+import { EntregaBicicleta } from "./entrega-bicicleta";
+import { EntregaDuplicadaError } from './excecoes';
+import { EntregaNaoEncontradaError } from './excecoes';
 
 export class CentralEntregas {
-    private _entregas: Entrega[]; 
-
-    constructor(){
-        this._entregas = [];
-    }
+    private _entregas: Entrega[] = [];
 
     public consultar(id: number): Entrega | null {
-        let encontrou = 0;
-        
         for (let entrega of this._entregas) {
-            if (entrega.id == id){
-                encontrou = encontrou+1;
-            }
-        if (encontrou == 1){
-            return entrega;
-        }else{
-            return null
+            if (entrega.id === id) {
+                return entrega;
             }
         }
 
+        return null;
     }
+
 
     public incluir(entrega: Entrega): void {
-        if (this.consultar(entrega.id) == null){
-            this._entregas.push(entrega);
+    if (this.consultar(entrega.id) === null) {
+        this._entregas.push(entrega);
+        } else {
+            throw new EntregaDuplicadaError('Este ID ja existe');
         }
-    }
-    
-    public calcularFaturamento(): number {
-        let soma_fretes: number = 0;
-        for (let entrega of this._entregas){
-            if (entrega.entregue == true){
-                soma_fretes = soma_fretes + entrega.calcularFrete();
-            }
-        }
-        return soma_fretes;
     }
 
+
+    public calcularFaturamento(): number {
+    let total: number = 0;
+
+    for (let entrega of this._entregas) {
+        if (entrega.entregue === true) {
+            total += entrega.calcularFrete();
+        }
+    }
+
+    return total;
+    }
+
+    public totalizarFretesExpressos(): number {
+        let somaFreteMoto = 0;
+        for (let entrega of this._entregas){
+            if (entrega instanceof EntregaMoto === true){
+                if(entrega.expressa === true){
+                    somaFreteMoto = somaFreteMoto + entrega.calcularFrete(); 
+                } 
+            }
+        }
+
+        return somaFreteMoto;
+    }
+
+    public alterarDescontoBicicletas(novoPercentual: number): void {
+        for (let entrega of this._entregas){
+            if (entrega instanceof EntregaBicicleta === true){
+                if (entrega.entregue === false){
+                    entrega.descontoPercentual = novoPercentual;
+                }
+            }
+        }
+    }
+
+    public finalizarEntrega(id: number): void {
+        for (let entrega of this._entregas){
+            if (this.consultar(id) === entrega){
+                if (entrega.entregue === false){
+                    entrega.finalizar();
+                }  
+            } else {
+                throw new EntregaNaoEncontradaError('ID não consta.')
+            }
+        }
+    }
+
+    public incluirVarias(entregas: Entrega[]): number{
+        let incluidasComSucesso = 0;
+
+        for (let entrega of entregas){
+            try{
+                this.incluir(entrega);
+                incluidasComSucesso = incluidasComSucesso+1;
+            }catch (EntregaDuplicadaError){
+                console.log('Esse ID ja existe');
+            }
+        }
+        return incluidasComSucesso;
+    }
 }
