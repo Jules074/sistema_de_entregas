@@ -8,12 +8,19 @@ export class CentralEntregas {
     }
 
     public consultar(id: number): Entrega | null {
+        let encontrou = 0;
+        
         for (let entrega of this._entregas) {
             if (entrega.id == id){
-                return entrega;
+                encontrou = encontrou+1;
             }
-        return null;
+        if (encontrou == 1){
+            return entrega;
+        }else{
+            return null
+            }
         }
+
     }
 
     public incluir(entrega: Entrega): void {

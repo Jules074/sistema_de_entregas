@@ -1,7 +1,8 @@
-class Error {
-    this _error
-};
+export class ValorInvalidoError extends Error {
+    constructor(mensagem: string) {
+        super(mensagem);
+        this.name = 'ValorInvalidoError';
+    }
 
-class ValorInvalidoError extends Error {
 
 }

@@ -1,3 +1,5 @@
+import { ValorInvalidoError } from "./excecoes";
+
 export class Entrega {
     private _id: number;
     private _destinatario: string;
@@ -11,7 +13,7 @@ export class Entrega {
         this._distanciaKm = _distanciaKm;
         this._pesoKg = _pesoKg;
         this._entregue = _entregue;
-    }
+    } 
 
     public get id(){
         return this._id;
